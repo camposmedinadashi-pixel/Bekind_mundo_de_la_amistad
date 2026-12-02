@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEKIND - Mundo de la amistad</title>
+<style>
+:root{
+ --bg:#f7f3ff;--purple:#9874d9;--purple2:#7153b5;
+ --blue:#a8dcf5;--pink:#f6cde3;--white:#fff;
+ --ink:#41375c;--muted:#9388a8;--gold:#f5c95d;
+ --green:#9bd9bd;--shadow:0 8px 25px #68549b18;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 8% 8%,#d9c4ff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#d9efff 0,transparent 30%),radial-gradient(ellipse at 50% 100%,#f4d8ff 0,transparent 38%),linear-gradient(135deg,#eee4ff 0%,#e5d8ff 48%,#f1e8ff 100%);background-attachment:fixed;color:var(--ink);font-family:"Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}
+button{border:0;cursor:pointer;border-radius:13px;padding:11px 15px;background:var(--purple);color:white;font-weight:bold;transition:.15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+input{padding:12px;border:2px solid #e7def5;border-radius:12px;width:100%;margin:6px 0 12px;background:white;color:var(--ink)}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}
+.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.welcome{min-height:100vh;display:grid;place-items:center;padding:22px;overflow:hidden;background:radial-gradient(circle at 15% 20%,#fff8 0 5%,transparent 18%),radial-gradient(circle at 85% 75%,#fff9 0 4%,transparent 19%),linear-gradient(135deg,#d9c4ff 0%,#dff2ff 52%,#f8dff0 100%)}
+.welcome-box{width:min(760px,100%);padding:clamp(25px,6vw,58px);border:2px solid #ffffffb8;border-radius:34px;background:#ffffffd9;box-shadow:0 24px 70px #7153b533;text-align:center;backdrop-filter:blur(10px);position:relative}
+.welcome-logo{font-size:clamp(42px,9vw,76px);font-weight:1000;letter-spacing:5px;color:var(--purple2);text-shadow:3px 4px 0 #d8c8f4}
+.welcome-logo span{color:#62b8df}
+.welcome-art{font-size:clamp(58px,12vw,100px);margin:12px 0;filter:drop-shadow(0 8px 8px #70569b22)}
+.welcome-subtitle{font-size:clamp(17px,3vw,23px);line-height:1.5;color:#65577f;max-width:520px;margin:0 auto 24px}
+.enter-button{font-size:19px;padding:17px 34px;border-radius:999px;background:linear-gradient(100deg,#8d6bd0,#72bfe4);box-shadow:0 8px 0 #66509d,0 14px 25px #8c72c744;letter-spacing:1px}
+.enter-button:hover{transform:translateY(-3px)}
+.welcome-note{font-size:12px;color:#9a8bac;margin-top:24px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(140deg,#eee4ff,#e2f6ff,#fff0f7)}
+.authbox{background:rgba(255,255,255,.94);border:1px solid #fff;border-radius:28px;padding:28px;width:min(420px,100%);box-shadow:0 18px 55px #7860a52b;text-align:center;backdrop-filter:blur(8px)}
+.logo{font-weight:1000;font-size:32px;letter-spacing:3px;color:var(--purple2)}
+.logo span{color:#62b8df}
+.auth-tabs{display:flex;gap:8px;margin:18px 0}
+.auth-tabs button{flex:1;background:#eee8fa;color:var(--ink)}
+.auth-tabs button.active{background:var(--purple);color:white}
+#authMessage{min-height:22px;color:#d36b9d;font-size:13px}
+.app{max-width:1250px;margin:auto;padding:14px;position:relative;background:linear-gradient(145deg,rgba(232,219,255,.76),rgba(222,239,255,.66) 58%,rgba(248,225,246,.7));border-radius:26px;min-height:100vh}
+.app:before{content:"✦";position:fixed;left:2.5%;top:22%;font-size:34px;color:#d8c5f4;opacity:.55;pointer-events:none;z-index:-1}
+.app:after{content:"✧";position:fixed;right:4%;bottom:13%;font-size:48px;color:#b8e3f4;opacity:.6;pointer-events:none;z-index:-1}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:white;border-radius:20px;padding:14px 18px;box-shadow:var(--shadow)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#f1eafa;border-radius:20px;padding:9px 12px;font-size:13px;font-weight:bold}
+.layout{display:grid;grid-template-columns:205px 1fr;gap:14px;margin-top:14px}
+aside,.panel{background:white;border-radius:20px;padding:17px;box-shadow:var(--shadow)}
+aside{height:max-content;position:sticky;top:12px}
+nav{display:grid;gap:7px}
+nav button{text-align:left;background:#f2edfa;color:var(--ink)}
+nav button.active{background:var(--purple);color:white}
+main{min-width:0}
+.panel{margin-bottom:14px;border:1px solid #f0eafa}
+.hero{background:linear-gradient(120deg,#e9dcff,#d9f1ff);display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:10px;overflow:hidden}
+.hero h1{font-size:30px}
+.hero-character{display:flex;justify-content:center;align-items:center;min-height:260px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.card{background:#f7f3ff;border:2px solid #eee7fa;border-radius:17px;padding:14px}
+.card-icon{font-size:32px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.soft{background:#eee8fa;color:var(--ink)}
+.blue{background:#bce7fa;color:#315b73}
+.pink{background:#f7d8e9;color:#8d4d70}
+.gold{background:#f8e6aa;color:#785b1b}
+.green{background:#c9efdc;color:#376c53}
+.progress{height:9px;background:#eee8f6;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#a47de4,#78c9e9)}
+.mapgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.mapnode{min-height:56px;background:#e9e0fa;color:#5d4c82;font-size:16px}
+.mapnode.done{background:#bfead5;color:#316c4d}
+.mapnode.current{background:#a9ddf3;color:#315c76;outline:3px solid #75bddf}
+.mapnode.locked{opacity:.4}
+.wardrobe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.item{background:#f8f5ff;border:2px solid #eee6fa;border-radius:15px;padding:10px;text-align:center}
+.item.selected{border-color:#e6b84d;background:#fff9e7}
+.item-icon{font-size:32px;margin:5px}
+.character-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.character-card{border:2px solid #eee6fa;background:#f9f6ff;border-radius:15px;padding:9px;text-align:center}
+.character-card.selected{border-color:#e7bd55;background:#fff9e8}
+.doll-wrap{display:flex;align-items:center;justify-content:center;min-height:210px}
+.pixel-doll{width:150px;height:230px;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 #574a6a22)}
+.pixel-doll.large{width:185px;height:285px}
+.pixel-doll.tiny{width:100px;height:155px}
+.doll-bg{background:radial-gradient(circle at 50% 18%,#fff 0,#f7edff 42%,#dff3ff 100%);border:1px solid #e8dafa;border-radius:22px;padding:10px}
+.pixel-doll{filter:drop-shadow(0 5px 0 #574a6a18) drop-shadow(0 0 9px #c9a9f455);transition:transform .2s}
+.doll-wrap:hover .pixel-doll{transform:translateY(-3px) scale(1.025)}
+.item{transition:transform .16s,box-shadow .16s}
+.item:hover{transform:translateY(-3px);box-shadow:0 8px 18px #8065ad20}
+.shop-tabs button{white-space:nowrap}
+.shop-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0;position:relative;z-index:2}
+.shop-tabs button{min-height:44px;flex:1 1 135px}
+.wardrobe-section-title{background:linear-gradient(100deg,#eee2ff,#e1f3ff);border:1px solid #e1d2fa;border-radius:15px;padding:12px;margin:12px 0}
+.wardrobe-grid .item button{margin:3px 1px;min-width:90px}
+.wardrobe-grid .item b{display:block;min-height:36px}
+.storybox{background:#f5efff;border-radius:16px;padding:18px;line-height:1.7}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;background:#eee8fa;color:var(--ink)}
+.choice:hover{background:#e2d5fa}
+.game-area{background:radial-gradient(circle at 15% 10%,#fff 0,transparent 34%),linear-gradient(140deg,#eee4ff,#def3ff 58%,#fff0f7);border:1px solid #e9ddf8;border-radius:22px;padding:18px;text-align:center;min-height:220px;box-shadow:inset 0 1px 0 #fff}
+.game-big{font-size:46px;margin:12px}
+.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.feedback{min-height:35px;font-weight:bold;margin:12px 0}
+.forgot-link{display:inline-block;margin-top:12px;background:none;color:#7658b8;text-decoration:underline;padding:5px 8px;box-shadow:none}
+.chat-list{display:grid;gap:9px;max-width:650px;margin:16px auto;text-align:left}
+.chat-message{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e9e0f5;border-radius:15px;padding:12px;text-align:left;color:var(--ink);width:100%}
+.chat-message.selected{border-color:#d66f9e;background:#fff0f6}
+.chat-message.keep{border-color:#9bd9bd;background:#effbf4}
+.chat-message .bubble{font-size:24px}
+.chat-message .mark{margin-left:auto;font-size:18px}
+.pixel-doll{overflow:visible}
+footer{text-align:center;color:#9b91ad;padding:20px}
+@media(max-width:740px){
+ .layout{grid-template-columns:1fr}
+ aside{position:static}
+ nav{grid-template-columns:repeat(2,1fr)}
+ nav button{text-align:center;font-size:12px;padding:9px 4px}
+ .hero{grid-template-columns:1fr}
+ .hero-character{min-height:180px}
+ .mapgrid{grid-template-columns:repeat(4,1fr)}
+}
+/* ===== BEKIND: ELIMINAR TODAS LAS ZONAS BLANCAS ===== */
+
+:root {
+  --bg: #b99af5 !important;
+  --purple: #8545dc !important;
+  --purple2: #54249e !important;
+  --blue: #45afe8 !important;
+  --pink: #e78bc9 !important;
+  --white: #e9dcff !important;
+  --ink: #30204f !important;
+  --muted: #594879 !important;
+}
+
+/* Fondo de toda la aplicación */
+html,
+body,
+.app,
+main,
+.content,
+section {
+  background: linear-gradient(135deg, #8956d9, #398fcf, #a276e8) !important;
+  color: #30204f !important;
+}
+
+/* Paneles y contenedores */
+.panel,
+.card,
+.hero,
+.welcome-box,
+.game-area,
+.storybox,
+.character-card,
+.item,
+.stats > div,
+.stat,
+.profile-card,
+.help-card,
+.lesson,
+.lesson-popup {
+  background: linear-gradient(135deg, #d6baff, #9bdafa) !important;
+  border: 2px solid #8650d3 !important;
+  color: #30204f !important;
+}
+
+/* Tarjetas internas */
+.cards,
+.cards > *,
+.wardrobe-grid,
+.wardrobe-grid > *,
+.shop-tabs,
+.tab-content,
+.game-content,
+.game-question,
+.question-box,
+.result-box,
+.progress-card {
+  background: linear-gradient(135deg, #c5a5f5, #85c9ee) !important;
+  color: #30204f !important;
+}
+
+/* Menú */
+aside {
+  background: linear-gradient(180deg, #5525a5, #287ebd) !important;
+  color: white !important;
+}
+
+aside button,
+nav button {
+  background: #7540c4 !important;
+  color: white !important;
+}
+
+nav button.active {
+  background: #269edb !important;
+}
+
+/* Encabezado */
+header {
+  background: linear-gradient(90deg, #5525a5, #258bc9) !important;
+  color: white !important;
+}
+
+/* Inputs y formularios */
+input,
+select,
+textarea {
+  background: #d9c6fa !important;
+  color: #30204f !important;
+  border: 2px solid #7540c4 !important;
+}
+
+/* Botones */
+button,
+.btn {
+  background: linear-gradient(135deg, #7136c5, #238fc9) !important;
+  color: white !important;
+  border: 2px solid #54249e !important;
+}
+
+/* Barras de progreso */
+.progress {
+  background: #8060b9 !important;
+}
+
+.progress > div,
+.progress-bar {
+  background: linear-gradient(90deg, #7438cb, #20a9e8) !important;
+}
+
+/* Mapa */
+.mapnode {
+  background: #713ac5 !important;
+  color: white !important;
+  border: 3px solid #45afe8 !important;
+}
+
+/* Armario */
+.item,
+.character-card {
+  background: linear-gradient(135deg, #d4b9fa, #8dd4f4) !important;
+}
+
+/* Textos */
+h1, h2, h3, h4, p, label, span {
+  color: #30204f;
+}
+
+aside h1,
+aside h2,
+aside h3,
+aside p,
+aside span,
+header h1,
+header span {
+  color: white !important;
+}
+
+/* Evitar fondos blancos en elementos internos */
+div:not(.pixel):not(.character-art):not(.doll) {
+  scrollbar-color: #7540c4 #a9d9f5;
+}
+
+/* Ventanas y mensajes */
+.modal,
+.popup,
+dialog,
+.chat,
+.message,
+.notification {
+  background: linear-gradient(135deg, #d8c0ff, #9bdafa) !important;
+  color: #30204f !important;
+  border: 2px solid #7540c4 !important;
+}
+</style>
+</head>
+<body>
+
+<section class="welcome" id="welcome">
+ <div class="welcome-box">
+  <div class="welcome-logo">BE<span>KIND</span> ✦</div>
+  <div class="welcome-art">🌷 🦋 💜</div>
+  <p class="welcome-subtitle">¡Bienvenido a un mundo donde la amistad, el respeto y la bondad hacen la diferencia!</p>
+  <button class="enter-button" onclick="enterGame()">▶ ENTRAR AL JUEGO</button>
+  <p class="welcome-note">Una aventura de 100 misiones te está esperando ✨</p>
+ </div>
+</section>
+
+<section class="auth hidden" id="auth">
+ <div class="authbox">
+  <div class="logo">BE<span>KIND</span> ✦</div>
+  <p class="muted">Un mundo más amable comienza contigo 🌷</p>
+  <div class="auth-tabs">
+   <button id="loginTab" class="active" onclick="setAuth('login')">Iniciar sesión</button>
+   <button id="registerTab" onclick="setAuth('register')">Crear cuenta</button>
+  </div>
+  <div id="authFields"></div>
+  <div id="authMessage"></div>
+  <p class="small">Tu progreso se guarda en este navegador. La recuperación de contraseña funciona en este dispositivo.</p>
+ </div>
+</section>
+
+<div class="app hidden" id="app">
+ <header>
+  <div class="logo">BE<span>KIND</span> ✦</div>
+  <div class="stats">
+   <div class="stat" id="xpStat">⭐ 0 XP</div>
+   <div class="stat" id="coinStat">🪙 80 Becoins</div>
+   <div class="stat" id="heartStat">💗 5</div>
+   <div class="stat" id="levelStat">🌟 Nivel 1</div>
+  </div>
+  <button class="soft" onclick="logout()">Salir ↪</button>
+ </header>
+
+ <div class="layout">
+  <aside>
+   <h3>🌈 Mi aventura</h3>
+   <nav>
+    <button data-page="home" onclick="go('home')">🏠 Inicio</button>
+    <button data-page="map" onclick="go('map')">🗺️ Mapa</button>
+    <button data-page="games" onclick="go('games')">🎮 Minijuegos</button>
+    <button data-page="wardrobe" onclick="go('wardrobe')">👗 Armario</button>
+    <button data-page="stories" onclick="go('stories')">📖 Historias</button>
+    <button data-page="lessons" onclick="go('lessons')">💡 Aprende</button>
+    <button data-page="profile" onclick="go('profile')">👤 Perfil</button>
+    <button data-page="help" onclick="go('help')">🛟 Pide ayuda</button>
+   </nav>
+   <div class="card" style="margin-top:14px">
+    <div class="card-icon">💜</div>
+    <b>Reto del día</b>
+    <p class="small">Haz una acción amable.</p>
+   </div>
+  </aside>
+  <main id="main"></main>
+ </div>
+ <footer>BEKIND · Aprende, juega y comparte bondad 🌷</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let authMode='login',user=null,data=null,page='home';
+let gameType=0,gameStep=0,gameLevel=1,gameTarget=0,gameChosen=[];
+let wardrobeTab='ropa',wardrobeCategory='outfits',storyIndex=0;
+
+const characters=[
+ {name:'Mimi',girl:true,skin:'#f1c4aa',hair:'#292326',style:'long',cost:0},
+ {name:'Ren',girl:false,skin:'#e8b999',hair:'#302a28',style:'fluffy',cost:0},
+ {name:'Yuna',girl:true,skin:'#d79c7e',hair:'#241a20',style:'bob',cost:100},
+ {name:'Kai',girl:false,skin:'#bd886b',hair:'#493127',style:'side',cost:100},
+ {name:'Hana',girl:true,skin:'#f3c9a9',hair:'#583b30',style:'twin',cost:160},
+ {name:'Noah',girl:false,skin:'#e1ae8c',hair:'#17191c',style:'curly',cost:160},
+ {name:'Aki',girl:true,skin:'#c68b6c',hair:'#1e1a1b',style:'long',cost:220},
+ {name:'Sora',girl:false,skin:'#f0c4a2',hair:'#59402e',style:'fluffy',cost:220},
+ {name:'Lia',girl:true,skin:'#e6b18e',hair:'#8b5039',style:'twin',cost:280},
+ {name:'Hiro',girl:false,skin:'#b77c5d',hair:'#242020',style:'side',cost:280}
+];
+
+const outfits=[
+ {name:'Uniforme crema',icon:'🧥',cost:0,color:'#f5edcf',bottom:'#26232e',kind:'girl'},
+ {name:'Conjunto negro',icon:'🖤',cost:0,color:'#20232a',bottom:'#aeb5bb',kind:'boy'},
+ {name:'Suéter lavanda',icon:'💜',cost:35,color:'#c6a7ed',bottom:'#333143'},
+ {name:'Suéter celeste',icon:'🩵',cost:35,color:'#a9dff1',bottom:'#353d56'},
+ {name:'Vestido rosa',icon:'🎀',cost:55,color:'#f3b9d5',bottom:'#f3b9d5'},
+ {name:'Conjunto de picnic',icon:'🌼',cost:60,color:'#f6d77d',bottom:'#6d638b'},
+ {name:'Look de estrellas',icon:'⭐',cost:80,color:'#55518a',bottom:'#34324c'},
+ {name:'Conjunto menta',icon:'🍃',cost:70,color:'#a8dfc5',bottom:'#536c78'},
+ {name:'Sudadera kawaii',icon:'🐻',cost:90,color:'#efb6a9',bottom:'#b7c6e5'},
+ {name:'Look nocturno',icon:'🌙',cost:100,color:'#34354e',bottom:'#222536'},
+ {name:'Vestido nube',icon:'☁️',cost:120,color:'#d5eafa',bottom:'#d5eafa'},
+ {name:'Look arcoíris',icon:'🌈',cost:140,color:'#e8b8ed',bottom:'#8dc9e6'}
+];
+const separateClothes={
+ tops:[
+  {name:'Camiseta lavanda',icon:'💜',color:'#c6a7ed',cost:0},
+  {name:'Blusa celeste',icon:'🩵',color:'#a9dff1',cost:25},
+  {name:'Top rosa',icon:'🎀',color:'#f3b9d5',cost:30},
+  {name:'Suéter menta',icon:'🍃',color:'#a8dfc5',cost:35},
+  {name:'Sudadera lila',icon:'🌷',color:'#9874d9',cost:45},
+  {name:'Camiseta estrella',icon:'⭐',color:'#f6d77d',cost:40},
+  {name:'Blusa nube',icon:'☁️',color:'#d5eafa',cost:50},
+  {name:'Chaqueta noche',icon:'🌙',color:'#34354e',cost:60}
+ ],
+ bottoms:[
+  {name:'Falda morada',icon:'💜',color:'#8d70bd',cost:0},
+  {name:'Pantalón negro',icon:'🖤',color:'#292b43',cost:25},
+  {name:'Jeans celestes',icon:'👖',color:'#79b9dc',cost:30},
+  {name:'Falda rosa',icon:'🎀',color:'#f3b9d5',cost:35},
+  {name:'Pantalón menta',icon:'🍃',color:'#80bea4',cost:40},
+  {name:'Pantalón lila',icon:'🌷',color:'#b69add',cost:45},
+  {name:'Short azul',icon:'🩵',color:'#547fa9',cost:35}
+ ],
+ shoes:[
+  {name:'Zapatillas blancas',icon:'👟',color:'#ffffff',cost:0},
+  {name:'Zapatos negros',icon:'🖤',color:'#292b43',cost:20},
+  {name:'Zapatillas rosas',icon:'🎀',color:'#f3a9cf',cost:25},
+  {name:'Zapatillas lilas',icon:'💜',color:'#a88ad8',cost:30},
+  {name:'Botitas celestes',icon:'🩵',color:'#8dcce8',cost:35},
+  {name:'Zapatos dorados',icon:'✨',color:'#e8bd55',cost:45}
+ ]
+};
+const accessories=[
+ {name:'Lazo rosa',icon:'🎀',cost:25},
+ {name:'Gorro de oso',icon:'🐻',cost:40},
+ {name:'Audífonos',icon:'🎧',cost:45},
+ {name:'Mochila',icon:'🎒',cost:35},
+ {name:'Corona',icon:'👑',cost:75},
+ {name:'Alitas',icon:'🪽',cost:90},
+ {name:'Gafas',icon:'👓',cost:30},
+ {name:'Estrellita',icon:'⭐',cost:20}
+];
+
+const qs=[
+ {q:'Ves a alguien jugando solo. ¿Qué haces?',a:['Lo invito a jugar','Me burlo','Lo ignoro'],ok:0,why:'Invitar a participar es un gesto de inclusión.'},
+ {q:'Un compañero recibe burlas. ¿Qué puedes hacer?',a:['Reírme','Acompañarlo y pedir ayuda','Grabarlo'],ok:1,why:'Acompañar y avisar a un adulto de confianza ayuda a proteger.'},
+ {q:'¿Qué significa tener empatía?',a:['Ganar siempre','Comprender cómo se siente alguien','No escuchar'],ok:1,why:'La empatía nos ayuda a comprender a los demás.'},
+ {q:'Recibes un mensaje cruel por internet. ¿Qué haces?',a:['Lo comparto','Respondo con insultos','Busco apoyo y lo reporto'],ok:2,why:'No difundas el mensaje. Pide apoyo a un adulto de confianza.'},
+ {q:'¿Qué palabra ayuda a convivir?',a:['Respeto','Burla','Amenaza'],ok:0,why:'El respeto permite que todas las personas se sientan seguras.'},
+ {q:'Alguien es nuevo en clase. ¿Qué haces?',a:['Lo excluyo','Lo saludo y lo incluyo','Le pongo un apodo'],ok:1,why:'Un saludo puede ser el comienzo de una amistad.'}
+];
+const lessons=[
+ ['🤝','Respeto','Todas las personas merecen ser tratadas con dignidad.'],
+ ['💗','Empatía','Intenta comprender cómo se siente la otra persona.'],
+ ['🗣️','Palabras amables','Piensa antes de hablar: tus palabras pueden ayudar o lastimar.'],
+ ['🛟','Pedir ayuda','Hablar con un adulto de confianza es una decisión valiente.'],
+ ['📱','Cuidado digital','No difundas contenido humillante y protege tu privacidad.'],
+ ['🌈','Inclusión','Invita, escucha y respeta las diferencias.']
+];
+const stories=[
+ {title:'El nuevo compañero',text:'Leo acaba de llegar a la escuela. En el recreo se queda sentado porque todavía no conoce a nadie.',q:'¿Qué debería hacer Mimi?',a:['Invitarlo a jugar','Reírse de él'],ok:0,end:'Mimi lo invita a jugar. Leo se siente bienvenido y comienzan una nueva amistad.',lesson:'Incluir a alguien puede cambiar su día.'},
+ {title:'El mensaje inesperado',text:'Yuna recibe un mensaje que se burla de otro estudiante. Sus amigos esperan que lo comparta.',q:'¿Qué decisión puede tomar?',a:['Compartirlo','No difundirlo y pedir ayuda'],ok:1,end:'Yuna decide no compartirlo y habla con una persona adulta de confianza.',lesson:'No difundas mensajes que humillan.'},
+ {title:'Unidos somos más fuertes',text:'Un grupo observa que una compañera está siendo excluida de las actividades.',q:'¿Cómo pueden ayudar?',a:['Dejarla sola','Escucharla e incluirla'],ok:1,end:'La escuchan, la incluyen y piden apoyo para que todos estén seguros.',lesson:'La amistad se demuestra con acciones.'}
+];
+const games=[
+ {name:'Detectives de la bondad',icon:'🔎',desc:'Encuentra la decisión amable.'},
+ {name:'Memoria kawaii',icon:'🧠',desc:'Encuentra las parejas de valores.'},
+ {name:'Palabras mágicas',icon:'🔤',desc:'Completa palabras positivas.'},
+ {name:'Decisiones valientes',icon:'🦸',desc:'Elige cómo ayudar.'},
+ {name:'Jardín de amistad',icon:'🌱',desc:'Cuida tu jardín con buenas acciones.'},
+ {name:'Misión empatía',icon:'💗',desc:'Descubre cómo apoyar a los demás.'},
+ {name:'Limpia el chat',icon:'🧹',desc:'Borra los mensajes que hacen daño y conserva los amables.'}
+];
+
+function accounts(){return JSON.parse(localStorage.getItem('bekind_accounts')||'{}')}
+function saveAccounts(a){localStorage.setItem('bekind_accounts',JSON.stringify(a))}
+function enterGame(){ $('welcome').classList.add('hidden'); $('auth').classList.remove('hidden'); setAuth('login'); }
+function setAuth(mode){
+ authMode=mode;
+ $('loginTab').classList.toggle('active',mode==='login');
+ $('registerTab').classList.toggle('active',mode==='register');
+ drawAuth();
+}
+function drawAuth(){
+ $('authMessage').textContent='';
+ if(authMode==='login'){
+  $('authFields').innerHTML=`<h2>¡Qué bueno verte! 🌷</h2>
+  <input id="username" placeholder="Nombre de usuario" autocomplete="username">
+  <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button style="width:100%" onclick="login()">Entrar a BEKIND ✨</button>
+  <button class="forgot-link" onclick="setAuth('reset')">¿Olvidaste tu contraseña?</button>`;
+ }else if(authMode==='register'){
+  $('authFields').innerHTML=`<h2>¡Crea tu cuenta! 💜</h2>
+  <input id="newName" placeholder="Tu nombre">
+  <input id="username" placeholder="Crea un usuario" autocomplete="username">
+  <input id="password" type="password" placeholder="Crea una contraseña" autocomplete="new-password">
+  <button style="width:100%" onclick="register()">Crear mi cuenta 🌈</button>`;
+ }else{
+  $('authFields').innerHTML=`<h2>🔑 Restablecer contraseña</h2>
+  <p class="small">Escribe tu usuario y crea una contraseña nueva. Tu progreso se conservará.</p>
+  <input id="resetUsername" placeholder="Tu nombre de usuario" autocomplete="username">
+  <input id="resetPass" type="password" placeholder="Nueva contraseña" autocomplete="new-password">
+  <input id="resetPass2" type="password" placeholder="Repite la nueva contraseña" autocomplete="new-password">
+  <button style="width:100%" onclick="resetPassword()">Guardar contraseña nueva</button>
+  <button class="forgot-link" onclick="setAuth('login')">Volver a iniciar sesión</button>`;
+ }
+}
+function resetPassword(){
+ let key=$('resetUsername').value.trim().toLowerCase();
+ let pass=$('resetPass').value,again=$('resetPass2').value;
+ let a=accounts();
+ if(!key||!a[key]){$('authMessage').textContent='No encontramos una cuenta con ese usuario.';return}
+ if(pass.length<6){$('authMessage').textContent='La contraseña debe tener al menos 6 caracteres.';return}
+ if(pass!==again){$('authMessage').textContent='Las contraseñas no coinciden.';return}
+ a[key].password=pass;saveAccounts(a);
+ setAuth('login');$('username').value=key;
+ $('authMessage').style.color='#39845d';
+ $('authMessage').textContent='¡Contraseña actualizada! Ya puedes iniciar sesión.';
+}
+function register(){
+ let name=$('newName').value.trim(),key=$('username').value.trim().toLowerCase(),pass=$('password').value;
+ let a=accounts();
+ if(name.length<2||key.length<3||pass.length<6){$('authMessage').textContent='Completa los datos. La contraseña debe tener 6 caracteres o más.';return}
+ if(a[key]){$('authMessage').textContent='Ese usuario ya existe.';return}
+ a[key]=freshData(name);a[key].password=pass;saveAccounts(a);start(key);
+}
+function freshData(name){
+ return {name,xp:0,coins:80,hearts:5,progress:0,character:0,
+ unlocked:[0,1],ownedOutfits:[0,1],worn:0,
+ clothing:{top:0,bottom:0,shoes:0},ownedClothes:{tops:[0],bottoms:[0],shoes:[0]},customWear:false,
+ ownedAccessories:[],accessory:null,gameLevels:[1,1,1,1,1,1,1],
+ garden:0,storyDone:[],dailyDone:false};
+}
+function login(){
+ let key=$('username').value.trim().toLowerCase(),pass=$('password').value,a=accounts();
+ if(!a[key]||a[key].password!==pass){$('authMessage').textContent='Usuario o contraseña incorrectos.';return}
+ data=a[key];
+ if(!Array.isArray(data.gameLevels))data.gameLevels=[1,1,1,1,1,1];
+ while(data.gameLevels.length<games.length)data.gameLevels.push(1);
+ if(!data.ownedOutfits)data.ownedOutfits=[0,1];
+ if(!data.ownedAccessories)data.ownedAccessories=[];
+ if(!data.unlocked)data.unlocked=[0,1];
+ if(data.accessory===undefined)data.accessory=null;
+ if(!data.clothing)data.clothing={top:0,bottom:0,shoes:0};
+ if(!data.ownedClothes)data.ownedClothes={tops:[0],bottoms:[0],shoes:[0]};
+ if(!data.ownedClothes.tops)data.ownedClothes.tops=[0];
+ if(!data.ownedClothes.bottoms)data.ownedClothes.bottoms=[0];
+ if(!data.ownedClothes.shoes)data.ownedClothes.shoes=[0];
+ if(data.customWear===undefined)data.customWear=false;
+ start(key);
+}
+function start(key){
+ user=key;data=accounts()[key];$('auth').classList.add('hidden');$('app').classList.remove('hidden');updateStats();go('home');
+}
+function logout(){
+ user=null;data=null;$('app').classList.add('hidden');$('auth').classList.add('hidden');$('welcome').classList.remove('hidden');setAuth('login');
+}
+function save(){let a=accounts();a[user]=data;saveAccounts(a);updateStats()}
+function updateStats(){
+ $('xpStat').textContent='⭐ '+data.xp+' XP';
+ $('coinStat').textContent='🪙 '+data.coins+' Becoins';
+ $('heartStat').textContent='💗 '+data.hearts;
+ $('levelStat').textContent='🌟 Nivel '+(Math.floor(data.xp/100)+1);
+}
+function go(p){page=p;render()}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ let views={home, map:mapPage,games:gamesPage,wardrobe:wardrobePage,stories:storiesPage,lessons:lessonsPage,profile:profilePage,help:helpPage};
+ $('main').innerHTML=views[page]();
+}
+
+/* PERSONAJES PIXEL ART */
+function pixelDoll(index=data.character,size='large'){
+ let c=characters[index],girl=c.girl,skin=c.skin,hair=c.hair;
+ let worn=index===data.character?data.worn:(girl?0:1);
+ let o=outfits[worn]||outfits[0];
+ let top=o.color,bottom=o.bottom,shoeColor='#292b43';
+ if(index===data.character&&data.customWear){
+  top=separateClothes.tops[data.clothing.top||0].color;
+  bottom=separateClothes.bottoms[data.clothing.bottom||0].color;
+  shoeColor=separateClothes.shoes[data.clothing.shoes||0].color;
+ }
+ let hairBack='';
+ if(c.style==='long')hairBack=`<rect x="25" y="17" width="50" height="92" fill="${hair}"/><rect x="20" y="35" width="7" height="63" fill="${hair}"/><rect x="73" y="35" width="7" height="63" fill="${hair}"/>`;
+ else if(c.style==='twin')hairBack=`<rect x="26" y="18" width="48" height="55" fill="${hair}"/><rect x="17" y="36" width="12" height="45" fill="${hair}"/><rect x="71" y="36" width="12" height="45" fill="${hair}"/>`;
+ else hairBack=`<rect x="26" y="20" width="48" height="50" fill="${hair}"/>`;
+ let hairFront=c.style==='fluffy'||c.style==='curly'
+ ?`<rect x="25" y="17" width="13" height="16" fill="${hair}"/><rect x="37" y="12" width="16" height="17" fill="${hair}"/><rect x="52" y="17" width="15" height="15" fill="${hair}"/><rect x="66" y="24" width="12" height="12" fill="${hair}"/>`
+ :`<rect x="25" y="18" width="50" height="15" fill="${hair}"/><rect x="31" y="29" width="14" height="10" fill="${hair}"/><rect x="55" y="27" width="17" height="9" fill="${hair}"/>`;
+ let legs=girl
+ ?`<rect x="37" y="145" width="10" height="31" fill="${skin}"/><rect x="55" y="145" width="10" height="31" fill="${skin}"/><rect x="35" y="174" width="14" height="7" fill="#fff"/><rect x="53" y="174" width="14" height="7" fill="#fff"/><rect x="29" y="180" width="23" height="10" rx="2" fill="${shoeColor}"/><rect x="51" y="180" width="23" height="10" rx="2" fill="${shoeColor}"/><rect x="32" y="182" width="13" height="3" fill="#fff"/><rect x="55" y="182" width="13" height="3" fill="#fff"/>`
+ :`<rect x="36" y="145" width="13" height="33" fill="#b9c0c5"/><rect x="53" y="145" width="13" height="33" fill="#b9c0c5"/><rect x="37" y="149" width="4" height="25" fill="#dce0e2"/><rect x="57" y="149" width="4" height="25" fill="#dce0e2"/><rect x="33" y="176" width="18" height="7" fill="#252832"/><rect x="52" y="176" width="18" height="7" fill="#252832"/><rect x="28" y="182" width="25" height="9" rx="2" fill="${shoeColor}"/><rect x="51" y="182" width="25" height="9" rx="2" fill="${shoeColor}"`;
+ let clothes=girl
+ ?`<rect x="30" y="91" width="40" height="12" fill="${top}"/><rect x="25" y="101" width="50" height="34" fill="${top}"/><rect x="29" y="132" width="42" height="17" fill="${bottom}"/><rect x="34" y="105" width="5" height="22" fill="#ffffff55"/><rect x="60" y="105" width="5" height="22" fill="#ffffff55"/>`
+ :`<rect x="29" y="91" width="42" height="40" fill="${top}"/><rect x="34" y="129" width="15" height="22" fill="${bottom}"/><rect x="52" y="129" width="15" height="22" fill="${bottom}"/><rect x="35" y="96" width="5" height="27" fill="#ffffff33"/>`;
+ let accessory='';
+ if(index===data.character&&data.accessory!==null){
+  let a=data.accessory;
+  if(a===0)accessory='<rect x="43" y="9" width="16" height="8" fill="#f2a7d0"/><rect x="35" y="7" width="9" height="9" fill="#f2a7d0"/><rect x="58" y="7" width="9" height="9" fill="#f2a7d0"/>';
+  if(a===1)accessory='<rect x="25" y="5" width="15" height="16" fill="#bd8b65"/><rect x="60" y="5" width="15" height="16" fill="#bd8b65"/>';
+  if(a===2)accessory='<rect x="19" y="39" width="8" height="23" fill="#a77fe0"/><rect x="73" y="39" width="8" height="23" fill="#a77fe0"/>';
+  if(a===3)accessory='<rect x="68" y="105" width="14" height="25" fill="#8b73c9"/>';
+  if(a===4)accessory='<rect x="42" y="2" width="17" height="7" fill="#f4cf69"/><rect x="36" y="7" width="29" height="4" fill="#f4cf69"/>';
+  if(a===5)accessory='<rect x="12" y="91" width="12" height="42" fill="#d7eafa"/><rect x="76" y="91" width="12" height="42" fill="#d7eafa"/>';
+  if(a===6)accessory='<rect x="29" y="55" width="17" height="10" fill="none" stroke="#6b6382" stroke-width="3"/><rect x="54" y="55" width="17" height="10" fill="none" stroke="#6b6382" stroke-width="3"/>';
+  if(a===7)accessory='<rect x="68" y="22" width="8" height="8" fill="#f4cf69"/>';
+ }
+ return `<svg class="pixel-doll ${size}" viewBox="0 0 100 200" shape-rendering="crispEdges">
+ ${hairBack}
+ <rect x="29" y="30" width="42" height="50" fill="${skin}"/>
+ <rect x="21" y="45" width="8" height="15" fill="${skin}"/><rect x="71" y="45" width="8" height="15" fill="${skin}"/>
+ <rect x="34" y="49" width="12" height="13" fill="#fff"/><rect x="55" y="49" width="12" height="13" fill="#fff"/>
+ <rect x="38" y="51" width="7" height="10" fill="#292632"/><rect x="58" y="51" width="7" height="10" fill="#292632"/>
+ <rect x="39" y="51" width="3" height="3" fill="#fff"/><rect x="59" y="51" width="3" height="3" fill="#fff"/>
+ <rect x="31" y="66" width="8" height="4" fill="#e99ba9"/><rect x="62" y="66" width="8" height="4" fill="#e99ba9"/>
+ <rect x="47" y="70" width="8" height="3" fill="#b86e7c"/>
+ ${hairFront}
+ <rect x="31" y="85" width="9" height="9" fill="${skin}"/><rect x="60" y="85" width="9" height="9" fill="${skin}"/>
+ <rect x="18" y="96" width="12" height="40" fill="${skin}"/><rect x="70" y="96" width="12" height="40" fill="${skin}"/>
+ <rect x="17" y="132" width="13" height="7" fill="${skin}"/><rect x="70" y="132" width="13" height="7" fill="${skin}"/>
+ ${clothes}${legs}${accessory}
+ </svg>`;
+}
+
+/* INICIO */
+function home(){
+ return `<section class="panel hero">
+ <div><p>🌷 BIENVENIDA A TU MUNDO</p><h1>¡Hola, ${safe(data.name)}!</h1>
+ <p>¿Lista para una aventura llena de amistad?</p>
+ <div class="actions"><button onclick="go('map')">Jugar misión 🗺️</button><button class="soft" onclick="go('wardrobe')">Cambiar outfit 👗</button></div>
+ </div><div class="hero-character"><div class="doll-bg">${pixelDoll(data.character,'large')}</div></div>
+ </section>
+ <section class="panel"><h2>✨ Tu progreso</h2>
+ <p>${data.progress} de 100 misiones completadas</p>
+ <div class="progress"><span style="width:${data.progress}%"></span></div>
+ <p class="small">Completa misiones y minijuegos para ganar Becoins.</p></section>
+ <section class="panel"><h2>🎀 ¿Qué hacemos hoy?</h2><div class="cards">
+ <div class="card"><div class="card-icon">🗺️</div><h3>Explorar mapa</h3><button onclick="go('map')">Entrar</button></div>
+ <div class="card"><div class="card-icon">🎮</div><h3>Jugar minijuegos</h3><button onclick="go('games')">Jugar</button></div>
+ <div class="card"><div class="card-icon">👗</div><h3>Ir de compras</h3><button onclick="go('wardrobe')">Ver armario</button></div>
+ <div class="card"><div class="card-icon">📖</div><h3>Historias</h3><button onclick="go('stories')">Ver historias</button></div>
+ </div></section>`;
+}
+
+/* MAPA DE 100 MISIONES */
+function mapPage(){
+ let html='';
+ for(let i=1;i<=100;i++){
+  let done=i<=data.progress,locked=i>data.progress+1;
+  html+=`<button class="mapnode ${done?'done':''} ${i===data.progress+1?'current':''} ${locked?'locked':''}" ${locked?'disabled':`onclick="mission(${i})"`}>${done?'✓':i===data.progress+1?'⭐':i}</button>`;
+ }
+ return `<section class="panel"><h1>🗺️ Mapa de la amistad</h1><p>Avanza por el camino y completa las misiones.</p>
+ <div class="mapgrid">${html}</div><p class="small">Tu siguiente misión: ${Math.min(100,data.progress+1)} / 100</p></section>`;
+}
+function mission(n){
+ let q=qs[(n-1)%qs.length];
+ $('main').innerHTML=`<section class="panel"><div class="game-area">
+ <p>⭐ MISIÓN ${n} / 100</p><div class="game-big">🌸</div><h2>${q.q}</h2>
+ ${q.a.map((a,i)=>`<button class="choice" onclick="missionAnswer(${n},${i},${q.ok})">${a}</button>`).join('')}
+ <div id="missionFeedback" class="feedback"></div></div></section>`;
+}
+function missionAnswer(n,i,ok){
+ let f=$('missionFeedback');
+ if(i!==ok){f.innerHTML='💭 ¡Inténtalo otra vez! Piensa en el respeto y la amistad.';return}
+ f.innerHTML='🌟 ¡Muy bien! '+qs[(n-1)%qs.length].why+'<br><br><button onclick="finishMission('+n+')">Continuar</button>';
+}
+function finishMission(n){
+ if(n>data.progress){data.progress=n;data.xp+=20;data.coins+=15;save()}
+ go('map');
+}
+
+/* SIETE MINIJUEGOS, 100 NIVELES CADA UNO */
+function gamesPage(){
+ return `<section class="panel"><h1>🎮 Mini mundo de juegos</h1><p>¡Elige tu juego favorito! Conservamos tus seis juegos y añadimos Limpia el chat. Cada juego tiene 100 niveles.</p>
+ <div class="cards">${games.map((g,i)=>`<div class="card">
+ <div class="card-icon">${g.icon}</div><h3>${g.name}</h3><p class="small">${g.desc}</p>
+ <div class="progress"><span style="width:${data.gameLevels[i]}%"></span></div>
+ <p class="small">Nivel ${data.gameLevels[i]} / 100</p>
+ <button onclick="startGame(${i})">¡Jugar!</button></div>`).join('')}</div></section>`;
+}
+function startGame(i){
+ gameType=i;gameLevel=data.gameLevels[i]||1;gameStep=0;gameChosen=[];drawGame();
+}
+function drawGame(){
+ let q=qs[(gameLevel+gameStep+gameType)%qs.length],html='';
+ let levelLabel=`${games[gameType].icon} ${games[gameType].name} · Nivel ${gameLevel}/100`;
+ if(gameType===0||gameType===3||gameType===5){
+  html=`<div class="game-big">${gameType===0?'🔎':gameType===3?'🦸':'💗'}</div><h2>${q.q}</h2>
+  ${q.a.map((a,i)=>`<button class="choice" onclick="gameAnswer(${i},${q.ok})">${a}</button>`).join('')}`;
+ }else if(gameType===1){
+  let pairs=[['🌷','Amistad'],['💜','Respeto'],['⭐','Bondad'],['🛟','Ayuda']];
+  let pair=pairs[(gameLevel+gameStep)%pairs.length];
+  html=`<div class="game-big">${pair[0]}</div><h2>¿Qué valor representa este símbolo?</h2>
+  <div class="answer-grid">${['Amistad','Respeto','Bondad','Ayuda'].map(a=>`<button class="soft" onclick="gameAnswer('${a}','${pair[1]}')">${a}</button>`).join('')}</div>`;
+ }else if(gameType===2){
+  let words=[['RES__TO','RESPETO'],['AMIST__','AMISTAD'],['BOND__','BONDAD'],['AYU__','AYUDA'],['EMPAT__','EMPATÍA']];
+  let w=words[(gameLevel+gameStep)%words.length];
+  html=`<div class="game-big">🔤</div><h2>Completa la palabra</h2><h1>${w[0]}</h1>
+  <input id="wordAnswer" placeholder="Escribe aquí" onkeydown="if(event.key==='Enter')checkWord('${w[1]}')"><button onclick="checkWord('${w[1]}')">Comprobar</button>`;
+ }else if(gameType===6){
+  const chats=[
+   ['Nadie quiere jugar contigo.','¿Quieres unirte a nuestro equipo?','Qué mal lo haces siempre.','Te escuchamos si necesitas ayuda.'],
+   ['No te queremos en el grupo.','Gracias por compartir tu idea.','Deja de participar.','Podemos resolverlo conversando.'],
+   ['Tu opinión no importa.','¿Te gustaría jugar con nosotros?','No sabes hacer nada.','Estoy aquí para apoyarte.'],
+   ['Mejor quédate fuera.','Buen trabajo, sigamos juntos.','Todos se van a reír de ti.','Podemos pedir ayuda a la profe.'],
+   ['No tienes amigos.','Gracias por intentarlo.','No te dejaremos participar.','Tu idea también cuenta.']
+  ];
+  const messages=chats[(gameLevel+gameStep-1)%chats.length];
+  html=`<div class="game-big">🧹</div><h2>Limpia el chat</h2><p>Selecciona los mensajes que hacen daño para borrarlos. Deja los mensajes amables.</p>
+  <div class="chat-list">${messages.map((m,i)=>`<button class="chat-message ${gameChosen.includes(i)?'selected':''}" onclick="toggleBadMessage(${i})"><span class="bubble">${i%2?'💬':'📩'}</span><span>${m}</span><span class="mark">${gameChosen.includes(i)?'🗑️':''}</span></button>`).join('')}</div>
+  <button onclick="checkBadMessages()">Borrar mensajes dañinos</button>`;
+ }else{
+  html=`<div class="game-big">${'🌱'.repeat(Math.min(1+gameStep,5))}</div><h2>¿Qué hace crecer un jardín de amistad?</h2>
+  <button class="choice" onclick="gameAnswer(0,0)">Cuidar, compartir y respetar</button>
+  <button class="choice" onclick="gameAnswer(1,0)">Arrancar las flores</button>`;
+ }
+ $('main').innerHTML=`<section class="panel"><div class="game-area">
+ <p>${levelLabel}</p><div class="progress"><span style="width:${gameStep*20}%"></span></div>
+ ${html}<div id="gameFeedback" class="feedback"></div>
+ <button class="soft" onclick="go('games')">Salir del juego</button>
+ </div></section>`;
+}
+function gameAnswer(answer,correct){
+ if(String(answer)!==String(correct)){
+  $('gameFeedback').textContent='💭 ¡Prueba otra vez!';
+  return;
+ }
+ $('gameFeedback').innerHTML='🎉 ¡Correcto! <button onclick="gameNext()">Siguiente</button>';
+}
+function checkWord(word){
+ let value=$('wordAnswer').value.trim().toUpperCase();
+ gameAnswer(value.normalize('NFD').replace(/[\u0300-\u036f]/g,''),word.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+}
+function toggleBadMessage(i){
+ if(gameChosen.includes(i))gameChosen=gameChosen.filter(x=>x!==i);else gameChosen.push(i);
+ drawGame();
+}
+function checkBadMessages(){
+ const correct=[0,2];
+ const chosen=[...gameChosen].sort((a,b)=>a-b);
+ if(chosen.join(',')!==correct.join(',')){
+  $('gameFeedback').textContent='💭 Revisa los mensajes: borra los que excluyen o humillan y conserva los amables.';
+  return;
+ }
+ $('gameFeedback').innerHTML='🌷 ¡Muy bien! Eliminaste los mensajes hirientes y dejaste los que ayudan. <button onclick="gameNext()">Siguiente</button>';
+}
+function gameNext(){
+ gameStep++;
+ if(gameStep<5){drawGame();return}
+ data.xp+=25;data.coins+=12;
+ if(gameLevel>=data.gameLevels[gameType]&&gameLevel<100)data.gameLevels[gameType]=gameLevel+1;
+ if(gameType===4)data.garden++;
+ save();
+ $('main').innerHTML=`<section class="panel"><div class="game-area">
+ <div class="game-big">🏆</div><h1>¡Nivel completado!</h1>
+ <p>Ganaste ⭐ 25 XP y 🪙 12 Becoins.</p>
+ <button onclick="go('games')">Volver a los juegos</button>
+ <button class="soft" onclick="startGame(${gameType})">Siguiente nivel</button>
+ </div></section>`;
+}
+
+/* ARMARIO AESTHETIC */
+function setWardrobeTab(tab){
+ wardrobeTab=tab;
+ if(tab==='ropa'&&!['outfits','tops','bottoms','shoes'].includes(wardrobeCategory))wardrobeCategory='outfits';
+ render();
+}
+function setWardrobeCategory(category){
+ if(!['outfits','tops','bottoms','shoes'].includes(category))return;
+ wardrobeTab='ropa';
+ wardrobeCategory=category;
+ render();
+}
+function wardrobePage(){
+ return `<section class="panel"><h1>👗 Mi armario aesthetic</h1>
+ <p>Prueba tus outfits y compra tus favoritos con Becoins.</p>
+ <div class="cards">
+ <div class="card doll-bg" style="text-align:center">
+ <div class="doll-wrap">${pixelDoll(data.character,'large')}</div>
+ <h3>${characters[data.character].name}</h3>
+ <p class="small">Tu personaje actual</p>
+ </div>
+ <div class="card"><h2>🪙 ${data.coins} Becoins</h2>
+ <p>Tu look actual:</p><div class="game-big">${outfits[data.worn].icon}</div>
+ <p><b>${outfits[data.worn].name}</b></p>
+ <button onclick="go('games')">Ganar más Becoins</button></div>
+ </div>
+ <div class="shop-tabs">
+ <button class="${wardrobeTab==='ropa'?'':'soft'}" onclick="setWardrobeTab('ropa')">👚 Ropa</button>
+ <button class="${wardrobeTab==='accesorios'?'':'soft'}" onclick="setWardrobeTab('accesorios')">🎀 Accesorios</button>
+ <button class="${wardrobeTab==='personajes'?'':'soft'}" onclick="setWardrobeTab('personajes')">🧑 Personajes</button>
+ </div>
+ <div id="wardrobeItems">${wardrobeItems()}</div>
+ </section>`;
+}
+function wardrobeItems(){
+ if(wardrobeTab==='ropa'){
+  let subTabs=`<div class="shop-tabs">
+   <button class="${wardrobeCategory==='outfits'?'':'soft'}" onclick="setWardrobeCategory('outfits')">✨ Conjuntos</button>
+   <button class="${wardrobeCategory==='tops'?'':'soft'}" onclick="setWardrobeCategory('tops')">👚 Partes de arriba</button>
+   <button class="${wardrobeCategory==='bottoms'?'':'soft'}" onclick="setWardrobeCategory('bottoms')">👖 Partes de abajo</button>
+   <button class="${wardrobeCategory==='shoes'?'':'soft'}" onclick="setWardrobeCategory('shoes')">👟 Calzado</button>
+  </div>`;
+  if(wardrobeCategory==='outfits')return subTabs+`<p class="small">También puedes usar conjuntos completos o combinar cada prenda por separado.</p><div class="wardrobe-grid">${outfits.map((o,i)=>`<div class="item ${data.worn===i&&!data.customWear?'selected':''}">
+   <div class="item-icon">${o.icon}</div><b>${o.name}</b>
+   <p class="small">${data.ownedOutfits.includes(i)?(data.worn===i&&!data.customWear?'✓ Puesto':'Comprado'):o.cost+' Becoins'}</p>
+   <button onclick="tryOutfit(${i})" class="soft">Probar</button>
+   <button onclick="buyOutfit(${i})">${data.ownedOutfits.includes(i)?'Vestir':'Comprar'}</button>
+  </div>`).join('')}</div>`;
+  let type=['tops','bottoms','shoes'].includes(wardrobeCategory)?wardrobeCategory:'outfits',items=separateClothes[type]||[],ownedKey=type;
+  if(!data.ownedClothes) data.ownedClothes={tops:[0],bottoms:[0],shoes:[0]};
+  if(!data.ownedClothes[type]) data.ownedClothes[type]=[0];
+  if(!data.clothing) data.clothing={top:0,bottom:0,shoes:0};
+  return subTabs+`<div class="wardrobe-section-title"><b>${type==='tops'?'👚 CAMISAS Y BLUSAS':type==='bottoms'?'👖 PANTALONES Y FALDAS':'👟 ZAPATOS Y ZAPATILLAS'}</b><p class="small">Elige una prenda para verla en tu personaje. Luego pulsa comprar y vestir para guardarla.</p></div><div class="wardrobe-grid">${items.map((item,i)=>`<div class="item ${data.customWear&&data.clothing[type==='tops'?'top':type==='bottoms'?'bottom':'shoes']===i?'selected':''}">
+   <div class="item-icon">${item.icon}</div><b>${item.name}</b>
+   <p class="small">${data.ownedClothes[ownedKey].includes(i)?(data.customWear&&data.clothing[type==='tops'?'top':type==='bottoms'?'bottom':'shoes']===i?'✓ Puesto':'Comprado'):item.cost+' Becoins'}</p>
+   <button class="soft" onclick="wearClothing('${type}',${i},true)">Probar</button>
+   <button onclick="wearClothing('${type}',${i},false)">${data.ownedClothes[ownedKey].includes(i)?'Vestir':'Comprar y vestir'}</button>
+  </div>`).join('')}</div>`;
+ }
+ if(wardrobeTab==='accesorios')return `<div class="wardrobe-grid">${accessories.map((a,i)=>`<div class="item ${data.accessory===i?'selected':''}">
+  <div class="item-icon">${a.icon}</div><b>${a.name}</b>
+  <p class="small">${data.ownedAccessories.includes(i)?(data.accessory===i?'✓ Puesto':'Comprado'):a.cost+' Becoins'}</p>
+  <button onclick="buyAccessory(${i})">${data.ownedAccessories.includes(i)?'Usar':'Comprar'}</button>
+ </div>`).join('')}</div>`;
+ return `<div class="character-grid">${characters.map((c,i)=>`<div class="character-card ${data.character===i?'selected':''}">
+  <div class="doll-wrap">${pixelDoll(i,'tiny')}</div><b>${c.name}</b>
+  <p class="small">${data.unlocked.includes(i)?'Desbloqueado':c.cost+' Becoins'}</p>
+  <button onclick="selectCharacter(${i})">${data.unlocked.includes(i)?'Elegir':'Desbloquear'}</button>
+ </div>`).join('')}</div>`;
+}
+function wearClothing(type,i,preview){
+ let list=separateClothes[type],key=type==='tops'?'top':type==='bottoms'?'bottom':'shoes';
+ if(!data.ownedClothes)data.ownedClothes={tops:[0],bottoms:[0],shoes:[0]};
+ if(!data.ownedClothes[type])data.ownedClothes[type]=[0];
+ if(!data.clothing)data.clothing={top:0,bottom:0,shoes:0};
+ let owned=data.ownedClothes[type];
+ if(!owned.includes(i)&&!preview){
+  if(data.coins<list[i].cost){alert('¡Te faltan Becoins! Juega para ganar más.');return}
+  data.coins-=list[i].cost;owned.push(i);
+ }
+ if(!owned.includes(i)&&preview){
+  // La prueba es temporal: no se cobra ni se guarda como compra.
+ }
+ data.clothing[key]=i;data.customWear=true;save();render();
+}
+function tryOutfit(i){
+ let old=data.worn;data.worn=i;data.customWear=false;render();
+ if(!data.ownedOutfits.includes(i)){
+  let btn=document.querySelectorAll('#wardrobeItems .item')[i];
+  if(btn)btn.style.outline='2px dashed #e6b84d';
+ }
+}
+function buyOutfit(i){
+ let o=outfits[i];
+ if(!data.ownedOutfits.includes(i)){
+  if(data.coins<o.cost){alert('¡Te faltan Becoins! Juega para ganar más.');return}
+  data.coins-=o.cost;data.ownedOutfits.push(i);
+ }
+ data.worn=i;data.customWear=false;save();render();
+}
+function buyAccessory(i){
+ let a=accessories[i];
+ if(!data.ownedAccessories.includes(i)){
+  if(data.coins<a.cost){alert('¡Te faltan Becoins!');return}
+  data.coins-=a.cost;data.ownedAccessories.push(i);
+ }
+ data.accessory=i;save();render();
+}
+function selectCharacter(i){
+ let c=characters[i];
+ if(!data.unlocked.includes(i)){
+  if(data.coins<c.cost){alert('¡Te faltan Becoins!');return}
+  data.coins-=c.cost;data.unlocked.push(i);
+ }
+ data.character=i;data.worn=c.girl?0:1;data.customWear=false;save();render();
+}
+
+/* HISTORIAS CON DECISIONES */
+function storiesPage(){
+ return `<section class="panel"><h1>📖 Historias interactivas</h1>
+ <p>¡Tú decides qué sucede!</p><div class="cards">
+ ${stories.map((s,i)=>`<div class="card"><div class="card-icon">${['🏫','📱','🤝'][i]}</div>
+ <h3>${s.title}</h3><button onclick="openStory(${i})">Jugar historia</button></div>`).join('')}
+ </div></section>`;
+}
+function openStory(i){
+ storyIndex=i;let s=stories[i];
+ $('main').innerHTML=`<section class="panel"><div class="storybox">
+ <div class="game-big">${['🏫','📱','🤝'][i]}</div><h1>${s.title}</h1>
+ <p>${s.text}</p><h3>${s.q}</h3>
+ ${s.a.map((a,j)=>`<button class="choice" onclick="storyChoice(${i},${j})">${a}</button>`).join('')}
+ <div id="storyFeedback" class="feedback"></div>
+ <button class="soft" onclick="go('stories')">Volver</button>
+ </div></section>`;
+}
+function storyChoice(i,j){
+ let s=stories[i],f=$('storyFeedback');
+ if(j!==s.ok){f.textContent='💭 Piensa en cómo se sentiría la otra persona. ¡Inténtalo de nuevo!';return}
+ if(!data.storyDone.includes(i)){data.storyDone.push(i);data.xp+=15;data.coins+=8;save()}
+ f.innerHTML=`🌟 ${s.end}<br><br>💡 <b>${s.lesson}</b><br><br>¡Ganaste 15 XP y 8 Becoins!`;
+}
+
+/* LECCIONES CON TARJETAS */
+function lessonsPage(){
+ return `<section class="panel"><h1>💡 Aprende jugando</h1><p>Toca una tarjeta para descubrir un consejo.</p>
+ <div class="cards">${lessons.map((l,i)=>`<div class="card">
+ <div class="card-icon">${l[0]}</div><h3>${l[1]}</h3>
+ <button class="soft" onclick="lessonPopup(${i})">Descubrir</button>
+ </div>`).join('')}</div><div id="lessonPopup"></div></section>`;
+}
+function lessonPopup(i){
+ $('lessonPopup').innerHTML=`<div class="storybox" style="margin-top:14px"><h2>${lessons[i][0]} ${lessons[i][1]}</h2><p>${lessons[i][2]}</p><button onclick="document.getElementById('lessonPopup').innerHTML=''">¡Entendido!</button></div>`;
+}
+
+/* PERFIL */
+function profilePage(){
+ return `<section class="panel"><h1>👤 Mi perfil</h1>
+ <div class="cards">
+ <div class="card doll-bg"><div class="doll-wrap">${pixelDoll(data.character,'large')}</div></div>
+ <div class="card"><h2>${safe(data.name)}</h2>
+ <p>⭐ ${data.xp} XP</p><p>🪙 ${data.coins} Becoins</p>
+ <p>🗺️ ${data.progress}/100 misiones</p>
+ <p>🎮 Niveles de juegos:</p>
+ ${games.map((g,i)=>`<p class="small">${g.icon} ${g.name}: ${data.gameLevels[i]}/100</p>`).join('')}
+ <button onclick="go('wardrobe')">Cambiar personaje</button></div>
+ </div></section>`;
+}
+
+/* AYUDA */
+function helpPage(){
+ return `<section class="panel"><h1>🛟 Puedes pedir ayuda</h1>
+ <div class="cards">
+ <div class="card"><div class="card-icon">💗</div><h3>Habla con alguien</h3><p>Busca a una persona adulta de confianza, como un familiar, docente o tutor.</p></div>
+ <div class="card"><div class="card-icon">🤝</div><h3>Acompaña</h3><p>Escucha sin juzgar y acompaña a la persona a buscar apoyo.</p></div>
+ <div class="card"><div class="card-icon">📱</div><h3>En internet</h3><p>No difundas mensajes hirientes. Pide ayuda para reportarlos y proteger tu privacidad.</p></div>
+ </div></section>`;
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+drawAuth();
+</script>
+</body>
+</html>
